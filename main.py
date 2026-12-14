@@ -191,16 +191,11 @@ class MiMotionRunner:
         step = str(random.randint(min_step, max_step))
         self.log_str += f"已设置为随机步数范围({min_step}~{max_step}) 随机值:{step}\n"
         
-        user_token_info = user_tokens.get(self.user, {})
-        bound_device_id = user_token_info.get("bound_device_id")
-        if not bound_device_id and self.user_id:
-            bound_device_id = zeppHelper.get_user_device_id(app_token, self.user_id)
-            if bound_device_id:
-                user_token_info["bound_device_id"] = bound_device_id
-                user_tokens[self.user] = user_token_info
-                self.log_str += f"查找到已绑定设备ID: {bound_device_id}\n"
-
-        ok, msg = zeppHelper.post_fake_brand_data(step, app_token, self.user_id, device_id=bound_device_id)
+        device_id = zeppHelper.get_user_device_id(app_token, self.user_id)
+        self.log_str += "已查询到绑定的设备\n" if device_id else "未获取到绑定的设备ID（未绑定或查询失败），使用默认设备ID\n"
+        self.log_str += f"提交前服务器步数：{zeppHelper.describe_server_steps(app_token, self.user_id, device_id)}\n"
+        ok, msg = zeppHelper.post_fake_brand_data(step, app_token, self.user_id, device_id)
+        self.log_str += f"提交后服务器步数：{zeppHelper.describe_server_steps(app_token, self.user_id, device_id)}\n"
         return f"修改步数（{step}）[" + msg + "]", ok
 
 
